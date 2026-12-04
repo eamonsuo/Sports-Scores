@@ -297,7 +297,7 @@ export async function sportEventSchedules(
 
 export async function sportEventSchedulesActive() {
   "use cache"
-  cacheLife("weeks")
+  cacheLife("max")
   cacheTag("sport-event-schedules")
 
   return sportEventSchedules([`statecode eq 0`])
@@ -390,7 +390,7 @@ export async function leagues(
 
 export async function leaguesBySport(sport: SPORT) {
   "use cache"
-  cacheLife("weeks")
+  cacheLife("max")
   cacheTag("leagues")
 
   return leagues([`ss_sport eq '${sport}'`])
@@ -398,7 +398,7 @@ export async function leaguesBySport(sport: SPORT) {
 
 export async function leaguesBySportByDate(sport: SPORT) {
   "use cache"
-  cacheLife("weeks")
+  cacheLife("max")
   cacheTag("leagues")
 
   return leagues([`ss_sport eq '${sport}'`, `ss_excludefromtoday eq false`])
@@ -406,7 +406,7 @@ export async function leaguesBySportByDate(sport: SPORT) {
 
 export async function leaguesBySportByLeague(sport: SPORT, leagueSlug: string) {
   "use cache"
-  cacheLife("weeks")
+  cacheLife("max")
   cacheTag("leagues")
 
   return leagues([`ss_sport eq '${sport}'`, `ss_slug eq '${leagueSlug}'`])
@@ -414,7 +414,7 @@ export async function leaguesBySportByLeague(sport: SPORT, leagueSlug: string) {
 
 export async function leaguesBySportToShow(sport: SPORT) {
   "use cache"
-  cacheLife("weeks")
+  cacheLife("max")
   cacheTag("leagues")
 
   return leagues([`ss_sport eq '${sport}'`, `ss_hidden eq false`])

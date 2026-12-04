@@ -28,6 +28,7 @@
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.0.0",
     "next": "^16.4.5",
+    "node": "^26.14.0",
     "radix-ui": "^1.6.2",
     "react": "19.2.5",
     "react-content-loader": "^7.0.2",
@@ -60,5 +61,9 @@
   "overrides": {
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "node@26.14.0": true
   }
 }

@@ -649,7 +649,7 @@ export abstract class SofascoreSport implements SportService {
           ? undefined
           : event.winnerCode,
       cardVariant: this.cardVariant ?? CardVariant.DEFAULT,
-      tv: tvConfig?.channels.map((channel) => ({
+      tv: tvConfig?.channels?.map((channel) => ({
         channel: channel,
         startTime: options?.startDate ?? startDate,
         endTime:
