@@ -11,7 +11,7 @@ export default async function SportsLayout({
 }) {
   return (
     <>
-      <Suspense fallback={<h1>Loading...</h1>}>
+      <Suspense fallback={null}>
         {/* await happens inside the boundary, so the shell still renders */}
         {params.then(({ sport, league, season }) => (
           <LeagueHeader

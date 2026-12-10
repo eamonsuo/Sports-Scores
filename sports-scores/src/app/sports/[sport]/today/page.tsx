@@ -18,7 +18,6 @@ export default async function Page({
 }) {
   const { sport } = await params
   const config = SPORT_ROUTE_CONFIG[sport as SPORT]
-  const leagues = await leaguesBySport(sport as SPORT)
 
   const date = (await searchParams)?.date //Gets ?date= query string
   const curDate = await getClientDate()
@@ -26,7 +25,10 @@ export default async function Page({
   const parsedDate =
     date === undefined ? curDate : new TZDate(date as string, curDate.timeZone)
 
-  const pageData = await config.service.matchesByDate(parsedDate)
+  const [leagues, pageData] = await Promise.all([
+    leaguesBySport(sport as SPORT),
+    config.service.matchesByDate(parsedDate),
+  ])
 
   if (pageData === null) {
     const [year, month, day] = (date as string)?.split("-").map(Number) ?? []

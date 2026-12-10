@@ -13,7 +13,7 @@ import { basketballService } from "@/services/basketball.service"
 import { cricketService } from "@/services/cricket.service"
 import { cyclingService } from "@/services/cycling.service"
 import { dartsService } from "@/services/darts.service"
-import { leagues } from "@/services/dataverse.service"
+import { leaguesAll } from "@/services/dataverse.service"
 import { footballService } from "@/services/football.service"
 import { golfService } from "@/services/golf.service"
 import { iceHockeyService } from "@/services/ice-hockey.service"
@@ -35,6 +35,7 @@ export default async function Page({
   const curDate = await getClientDate()
   const parsedDate =
     date === undefined ? curDate : new TZDate(date as string, curDate.timeZone)
+
   const [
     cricketToday,
     tennisToday,
@@ -52,6 +53,7 @@ export default async function Page({
     surfingToday,
     dartsToday,
     cyclingToday,
+    allLeagues,
   ] = await Promise.all([
     cricketService.matchesByDate(parsedDate),
     tennisService.matchesByDate(parsedDate),
@@ -69,6 +71,7 @@ export default async function Page({
     surfingService.matchesByDate(parsedDate),
     dartsService.matchesByDate(parsedDate),
     cyclingService.matchesByDate(parsedDate),
+    leaguesAll(),
   ])
 
   let allSports: FixtureRound[] = ([] as FixtureRound[])
@@ -108,8 +111,6 @@ export default async function Page({
   if (myTeams.length > 0) {
     allSports.unshift(createNewRound(myTeams, RoundLabel.MY_TEAMS))
   }
-
-  const allLeagues = await leagues()
 
   const perSportLeagueExclusion = TODAY_PAGE_SPORTS.map((sport) => {
     return {

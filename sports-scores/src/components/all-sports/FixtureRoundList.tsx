@@ -2,16 +2,9 @@
 
 import { FALLBACK_IMAGE } from "@/lib/constants"
 import { FixtureRound } from "@/types/misc"
-import dynamic from "next/dynamic"
 import Image from "next/image"
 import ComponentList from "../misc-ui/ComponentList"
-import FixtureListComponent from "./FixtureList"
-
-// TODO: REMOVE IN FUTURE
-const FixtureList =
-  process.env.NODE_ENV === "development"
-    ? dynamic(() => import("./FixtureList"), { ssr: false })
-    : FixtureListComponent
+import FixtureList from "./FixtureList"
 
 export default function FixtureRoundList({
   data,
