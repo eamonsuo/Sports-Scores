@@ -23,6 +23,7 @@ import {
   LadderGroup,
   LadderGroupConfig,
   LadderPlacingCategory,
+  LeagueSeasonConfig,
   MatchDetail,
   Matches,
   MatchLineup,
@@ -33,6 +34,7 @@ import {
   PeriodScore,
   RoundLabel,
   SPORT,
+  SportCategory,
   SportService,
   SportsLadder,
   Standings,
@@ -61,8 +63,6 @@ import {
   categoriesBySportByDate,
   ladderConfigByLeagueBySeason,
   leaguesBySport,
-  leaguesBySportByDate,
-  leaguesBySportByLeague,
   matchSummariesBySportAndDay,
   matchSummariesBySportByLeagueBySeason,
   matchSummariesBySportUpcoming,
@@ -81,6 +81,8 @@ export abstract class SofascoreSport implements SportService {
   protected headings: string[]
   protected scoreBreakdownConfig?: ScoreBreakdownConfig
   protected cardVariant?: CardVariant
+  protected categories: SportCategory[]
+  protected leagues: LeagueSeasonConfig[]
 
   constructor(
     apiEndpoints: SofascoreAPI,
@@ -94,6 +96,13 @@ export abstract class SofascoreSport implements SportService {
     this.headings = headings
     this.scoreBreakdownConfig = scoreBreakdownConfig
     this.cardVariant = cardVariant
+    this.categories = []
+    this.leagues = []
+  }
+
+  async refreshDBRecords() {
+    this.categories = await categoriesBySportByDate(this.sport)
+    this.leagues = await leaguesBySport(this.sport)
   }
 
   async matchesByLeagueSeason(
@@ -102,12 +111,11 @@ export abstract class SofascoreSport implements SportService {
   ): Promise<Matches | null> {
     await connection()
 
-    const [lastMatches, nextMatches, dataverseMatches, leagues, tvConfig] =
+    const [lastMatches, nextMatches, dataverseMatches, tvConfig] =
       await Promise.all([
         this.apiEndpoints.fetchLastEvents(leagueId, seasonId, 0),
         this.apiEndpoints.fetchNextEvents(leagueId, seasonId, 0),
         matchSummariesBySportByLeagueBySeason(leagueId, seasonId, this.sport),
-        leaguesBySportByLeague(this.sport, leagueId),
         tvConfigByLeagueBySeason(leagueId, seasonId),
       ])
 
@@ -121,7 +129,7 @@ export abstract class SofascoreSport implements SportService {
 
     const timezone = await getClientTimezone()
     const { leagueConfig, seasonConfig } = getSportConfigurations(
-      leagues,
+      this.leagues,
       leagueId,
     )
 
@@ -155,21 +163,18 @@ export abstract class SofascoreSport implements SportService {
   async matchesByDate(date: Date): Promise<Matches | null> {
     await connection()
 
-    const [categories, leagues] = await Promise.all([
-      categoriesBySportByDate(this.sport),
-      leaguesBySportByDate(this.sport),
+    const [matchesResponse] = await Promise.all([
+      this.apiEndpoints.fetchEventsByDate(this.categories, date),
     ])
 
-    const matchesResponse = await this.apiEndpoints.fetchEventsByDate(
-      categories,
-      date,
-    )
     if (!matchesResponse) return null
 
     const [matches, errors] = matchesResponse
     if (!matches && !errors) return null
 
-    const validLeagueIds = leagues.map((l) => Number(l.slug))
+    const validLeagueIds = this.leagues
+      .filter((l) => !l.excludeFromToday)
+      .map((l) => Number(l.slug))
     const timezone = await getClientTimezone()
 
     matches.events = matches.events
@@ -214,7 +219,7 @@ export abstract class SofascoreSport implements SportService {
           {
             leagueName:
               `${
-                leagues.find(
+                this.leagues.find(
                   (l) =>
                     l.slug ===
                     event.tournament?.uniqueTournament?.id.toString(),
@@ -224,7 +229,7 @@ export abstract class SofascoreSport implements SportService {
                 ? ` - ${event.roundInfo?.name ?? `Round ${event.roundInfo?.round ?? "x"}`}`
                 : ""),
             leagueSlug: `/sports/${this.sport}/${event.tournament?.uniqueTournament?.id}/${event.season?.id}`,
-            leagueImg: leagues.find(
+            leagueImg: this.leagues.find(
               (l) =>
                 l.slug === event.tournament?.uniqueTournament?.id.toString(),
             )?.icon,
@@ -238,12 +243,12 @@ export abstract class SofascoreSport implements SportService {
           new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
       )
 
-    const fixtures = await mapFixtureRounds(allMatches, leagues)
+    const fixtures = await mapFixtureRounds(allMatches, this.leagues)
     const myTeams: FixtureRound = {
       matches: allMatches.filter((match) =>
         match.competitorDetails.some(
           (team) =>
-            leagues.some((l) => l.slug === `team/${team.id}`) ||
+            this.leagues.some((l) => l.slug === `team/${team.id}`) ||
             team.name.startsWith("Australia"),
         ),
       ),
@@ -289,14 +294,13 @@ export abstract class SofascoreSport implements SportService {
   }
 
   async matchesUpcoming(fromDate: TZDate): Promise<UpcomingMatches | null> {
-    const [matches, leagues] = await Promise.all([
+    const [matches] = await Promise.all([
       matchSummariesBySportUpcoming(this.sport, fromDate),
-      leaguesBySportByDate(this.sport),
     ])
 
     if (!matches || matches.length === 0) return null
 
-    const fixtures = await mapFixtureRounds(matches, leagues)
+    const fixtures = await mapFixtureRounds(matches, this.leagues)
 
     return {
       fixtures: fixtures,
@@ -306,10 +310,9 @@ export abstract class SofascoreSport implements SportService {
   }
 
   async matchesByTeam(teamId: string): Promise<Matches | null> {
-    const [lastMatches, nextMatches, leagues] = await Promise.all([
+    const [lastMatches, nextMatches] = await Promise.all([
       this.apiEndpoints.fetchTeamLastEvents(teamId, 0),
       this.apiEndpoints.fetchTeamNextEvents(teamId, 0),
-      leaguesBySport(this.sport),
     ])
 
     if (!lastMatches && !nextMatches) {
@@ -334,7 +337,7 @@ export abstract class SofascoreSport implements SportService {
               event?.season?.year,
             leagueName: event.tournament.name + " " + event?.season?.year,
             leagueSlug: `/sports/${this.sport}/${event.tournament?.uniqueTournament?.id}/${event?.season?.id}`,
-            leagueImg: leagues.find(
+            leagueImg: this.leagues.find(
               (l) =>
                 l.slug === event.tournament?.uniqueTournament?.id.toString(),
             )?.icon,
@@ -945,6 +948,7 @@ export abstract class SofascoreStageSport implements SportService {
   protected apiEndpoints: SofascoreStagesAPI
   protected sport: SPORT
   protected cardVariant?: CardVariant
+  protected leagues: LeagueSeasonConfig[]
 
   constructor(
     apiEndpoints: SofascoreStagesAPI,
@@ -954,19 +958,23 @@ export abstract class SofascoreStageSport implements SportService {
     this.apiEndpoints = apiEndpoints
     this.sport = sport
     this.cardVariant = cardVariant
+    this.leagues = []
+  }
+
+  async refreshDBRecords() {
+    this.leagues = await leaguesBySport(this.sport)
   }
 
   async matchesByLeagueSeason(
     leagueId: string,
     seasonId: string,
   ): Promise<Matches | null> {
-    const [stageResponse, leagues] = await Promise.all([
+    const [stageResponse] = await Promise.all([
       this.apiEndpoints.fetchStageRaces(seasonId),
-      leaguesBySportByLeague(this.sport, leagueId),
     ])
 
     const { leagueConfig, seasonConfig } = getSportConfigurations(
-      leagues,
+      this.leagues,
       leagueId,
       seasonId,
     )
@@ -1012,9 +1020,8 @@ export abstract class SofascoreStageSport implements SportService {
   async matchesByDate(date: Date | TZDate): Promise<Matches | null> {
     await connection()
 
-    const [matches, leagues] = await Promise.all([
+    const [matches] = await Promise.all([
       matchSummariesBySportAndDay(this.sport, date),
-      leaguesBySportByDate(this.sport),
     ])
 
     if (!matches || matches.length === 0) return null
@@ -1023,7 +1030,7 @@ export abstract class SofascoreStageSport implements SportService {
       this.eventMapperMatchSummary(match),
     )
 
-    const fixtures = await mapFixtureRounds(allMatches, leagues)
+    const fixtures = await mapFixtureRounds(allMatches, this.leagues)
     const live: FixtureRound = {
       matches: allMatches.filter((match) => match.status === MatchStatus.LIVE),
       roundLabel: RoundLabel.LIVE,
@@ -1036,16 +1043,15 @@ export abstract class SofascoreStageSport implements SportService {
   }
 
   async matchesUpcoming(fromDate: TZDate): Promise<UpcomingMatches | null> {
-    const [matches, leagues] = await Promise.all([
+    const [matches] = await Promise.all([
       matchSummariesBySportUpcoming(this.sport, fromDate),
-      leaguesBySportByDate(this.sport),
     ])
 
     if (!matches || matches.length === 0) return null
 
     const fixtures = await mapFixtureRounds(
       matches.map((match) => this.eventMapperMatchSummary(match)),
-      leagues,
+      this.leagues,
     )
 
     return {
@@ -1159,7 +1165,7 @@ export abstract class SofascoreStageSport implements SportService {
         : [],
       winner: 1,
       cardVariant: this.cardVariant ?? CardVariant.DEFAULT,
-      tv: tvConfig?.channels.map((channel) => ({
+      tv: tvConfig?.channels?.map((channel) => ({
         channel: channel,
         startTime: options?.startDate ?? startDate,
         endTime:
@@ -1206,7 +1212,7 @@ export abstract class SofascoreStageSport implements SportService {
       cardVariant: event.cardVariant ?? CardVariant.SESSION,
       tv:
         status !== MatchStatus.COMPLETED && event.tv?.length === 0
-          ? tvConfig?.channels.map((channel) => ({
+          ? tvConfig?.channels?.map((channel) => ({
               channel: channel,
               startTime: options?.startDate ?? event.startDate,
               endTime:

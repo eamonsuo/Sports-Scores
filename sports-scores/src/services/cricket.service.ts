@@ -99,29 +99,24 @@ class CricketService extends SofascoreSport {
     leagueId?: string,
     seasonId?: string,
   ): Promise<CricketMatchDetails> {
-    const { matchDetails, matchLineups } = await super.matchDetails(
-      matchId,
-      leagueId,
-      seasonId,
-      {
-        details: true,
-        incidents: false,
-        lineups: true,
-      },
-    )
-
-    const [matchInnings, matchIncidentsRaw] = await Promise.all([
-      withDevCache(
-        "cricket",
-        "match-innings",
-        fetchCricketMatchInnings,
-      )(matchId),
-      withDevCache(
-        "cricket",
-        "match-incidents",
-        fetchCricketMatchIncidents,
-      )(matchId),
-    ])
+    const [{ matchDetails, matchLineups }, matchInnings, matchIncidentsRaw] =
+      await Promise.all([
+        super.matchDetails(matchId, leagueId, seasonId, {
+          details: true,
+          incidents: false,
+          lineups: true,
+        }),
+        withDevCache(
+          "cricket",
+          "match-innings",
+          fetchCricketMatchInnings,
+        )(matchId),
+        withDevCache(
+          "cricket",
+          "match-incidents",
+          fetchCricketMatchIncidents,
+        )(matchId),
+      ])
 
     const matchScorecard = this.matchInningsMapper(matchInnings?.innings ?? [])
 

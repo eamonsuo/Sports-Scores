@@ -396,6 +396,14 @@ export async function leaguesBySport(sport: SPORT) {
   return leagues([`ss_sport eq '${sport}'`])
 }
 
+export async function leaguesAll() {
+  "use cache"
+  cacheLife("max")
+  cacheTag("leagues")
+
+  return leagues()
+}
+
 export async function leaguesBySportByDate(sport: SPORT) {
   "use cache"
   cacheLife("max")

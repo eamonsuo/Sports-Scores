@@ -38,10 +38,6 @@ import {
 import { TZDate } from "@date-fns/tz"
 import { addHours, isSameDay, isWithinInterval } from "date-fns"
 import { connection } from "next/server"
-import {
-  categoriesBySportByDate,
-  leaguesBySportByDate,
-} from "./dataverse.service"
 import { SofascoreSport } from "./sofascore.service"
 
 const TENNIS_RANKING_HEADINGS = ["Player", "Total", "Prev"]
@@ -102,13 +98,10 @@ class TennisService extends SofascoreSport {
     await connection()
 
     const timezone = date instanceof TZDate ? date.timeZone : FALLBACK_TIMEZONE
-    const categories = (await categoriesBySportByDate(this.sport)) ?? []
-    const leagues = (await leaguesBySportByDate(this.sport)) ?? []
 
-    const matchesResponse = await this.apiEndpoints.fetchEventsByDate(
-      categories,
-      date,
-    )
+    const [matchesResponse] = await Promise.all([
+      this.apiEndpoints.fetchEventsByDate(this.categories, date),
+    ])
 
     if (!matchesResponse) return null
 
@@ -116,16 +109,18 @@ class TennisService extends SofascoreSport {
 
     if (!matches && !errors) return null
 
-    const validLeagueIds = leagues.map((l) => Number(l.slug))
+    const validLeagueIds = this.leagues
+      .filter((l) => !l.excludeFromToday)
+      .map((l) => Number(l.slug))
 
-    const validCategoryIds = categories
+    const validCategoryIds = this.categories
       .filter((c) => !c.excludeByDefault)
       .map((c) => Number(c.id))
 
     const leagueIdToName = Object.fromEntries(
-      categories
+      this.categories
         .map((l) => [Number(l.id), l.name])
-        .concat(leagues.map((l) => [Number(l.slug), l.name])),
+        .concat(this.leagues.map((l) => [Number(l.slug), l.name])),
     )
 
     matches.events = matches.events

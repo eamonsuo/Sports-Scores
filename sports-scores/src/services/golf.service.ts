@@ -9,9 +9,8 @@ import {
   GOLF_LEADERBOARD_HEADINGS,
 } from "@/lib/constants"
 import { withDevCache } from "@/lib/devCache"
-import { getCurrentRound, mapFixtureRounds } from "@/lib/eventMapping"
 import { resolveSportImage } from "@/lib/imageMapping"
-import { getCountryImageUrl, getSportConfigurations } from "@/lib/projUtils"
+import { getCountryImageUrl } from "@/lib/projUtils"
 import {
   Golf_SlashGolfAPI_Leaderboard,
   GolfMatchDetail,
@@ -20,124 +19,27 @@ import {
   SlashGolf_Tournament,
 } from "@/types/golf"
 import {
-  Brackets,
   CardVariant,
   CountryFlagCode,
   DeepPartial,
-  DisplayTypes,
   FixtureRound,
   LadderGroup,
-  Matches,
   MatchStatus,
   MatchSummary,
-  RoundLabel,
   SPORT,
-  SportService,
   Standings,
   TVConfig,
-  UpcomingMatches,
 } from "@/types/misc"
-import { TZDate } from "@date-fns/tz/date"
 import { addDays, addHours } from "date-fns"
-import {
-  ladderConfigByLeagueBySeason,
-  leaguesBySportByDate,
-  leaguesBySportByLeague,
-  matchSummariesBySportAndDay,
-  matchSummariesBySportByLeagueBySeason,
-  matchSummariesBySportUpcoming,
-} from "./dataverse.service"
+import { DataverseSportService } from "./dataverse-sport.service"
+import { ladderConfigByLeagueBySeason } from "./dataverse.service"
 
-class GolfService implements SportService {
-  protected sport: SPORT
-  protected cardVariant?: CardVariant
-
+class GolfService extends DataverseSportService {
   constructor() {
-    this.sport = SPORT.GOLF
-    this.cardVariant = CardVariant.SESSION
-  }
-  async matchesByLeagueSeason(
-    leagueId: string,
-    seasonId: string,
-  ): Promise<Matches | null> {
-    const [dataverseMatches, tours] = await Promise.all([
-      matchSummariesBySportByLeagueBySeason(leagueId, seasonId, this.sport),
-      leaguesBySportByLeague(this.sport, leagueId),
-    ])
-
-    if (!dataverseMatches || dataverseMatches.length === 0) {
-      return null
-    }
-
-    const allMatches = dataverseMatches
-      .sort(
-        (a, b) =>
-          new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
-      )
-      .map((event) => this.eventMapper(event))
-
-    const { leagueConfig } = getSportConfigurations(tours, leagueId, seasonId)
-
-    const fixtures = await mapFixtureRounds(allMatches, leagueConfig)
-
-    return {
-      fixtures,
-      currentRound: getCurrentRound(fixtures, leagueConfig?.display),
-    } as Matches
+    super(SPORT.GOLF, CardVariant.SESSION)
   }
 
-  async matchesByDate(date: Date): Promise<Matches | null> {
-    const [dataverseMatches, tours] = await Promise.all([
-      matchSummariesBySportAndDay(this.sport, date),
-      leaguesBySportByDate(this.sport),
-    ])
-
-    if (!dataverseMatches || dataverseMatches.length === 0) {
-      return null
-    }
-
-    const allMatches = dataverseMatches.map((event) => this.eventMapper(event))
-
-    const fixtures = await mapFixtureRounds(allMatches, tours)
-
-    const live: FixtureRound = {
-      matches: allMatches.filter((match) => match.status === MatchStatus.LIVE),
-      roundLabel: RoundLabel.LIVE,
-    }
-
-    return {
-      fixtures: [live, ...fixtures],
-      currentRound: getCurrentRound(fixtures, DisplayTypes.LEAGUE),
-    }
-  }
-
-  async matchesUpcoming(fromDate: TZDate): Promise<UpcomingMatches | null> {
-    const [dataverseMatches, tours] = await Promise.all([
-      matchSummariesBySportUpcoming(this.sport, fromDate),
-      leaguesBySportByDate(this.sport),
-    ])
-
-    if (!dataverseMatches || dataverseMatches.length === 0) {
-      return null
-    }
-
-    const fixtures = await mapFixtureRounds(
-      dataverseMatches.map((event) => this.eventMapper(event)),
-      tours,
-    )
-
-    return {
-      fixtures: fixtures,
-      currentRound: getCurrentRound(fixtures, DisplayTypes.LEAGUE),
-      nextEventDate: fixtures[0]?.matches?.[0]?.startDate,
-    }
-  }
-
-  matchesByTeam(id: string): Promise<Matches | null> {
-    throw new Error("Method not implemented.")
-  }
-
-  async matchDetails(
+  override async matchDetails(
     matchId: string,
     leagueId: string,
     seasonId: string,
@@ -158,7 +60,7 @@ class GolfService implements SportService {
     }
   }
 
-  async standings(
+  override async standings(
     leagueId: string,
     seasonId: string,
   ): Promise<Standings | null> {
@@ -206,11 +108,7 @@ class GolfService implements SportService {
     }
   }
 
-  brackets(leagueId: string, seasonId: string): Promise<Brackets | null> {
-    throw new Error("Method not implemented.")
-  }
-
-  eventMapper(
+  override eventMapper(
     event: MatchSummary,
     options?: DeepPartial<MatchSummary>,
     tvConfig?: TVConfig,
@@ -245,7 +143,7 @@ class GolfService implements SportService {
       cardVariant: event.cardVariant ?? CardVariant.SESSION,
       tv:
         status !== MatchStatus.COMPLETED && event.tv?.length === 0
-          ? tvConfig?.channels.map((channel) => ({
+          ? tvConfig?.channels?.map((channel) => ({
               channel: channel,
               startTime: options?.startDate ?? event.startDate,
               endTime:
@@ -460,7 +358,7 @@ export function mapTournamentToMatchSummary(
     cardVariant: CardVariant.SESSION,
     tv:
       status !== MatchStatus.COMPLETED
-        ? tvConfig?.channels.map((channel) => ({
+        ? tvConfig?.channels?.map((channel) => ({
             channel: channel,
             startTime: options?.startDate ?? startDate,
             endTime: options?.endDate ?? endDate,
