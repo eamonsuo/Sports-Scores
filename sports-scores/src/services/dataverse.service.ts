@@ -342,7 +342,7 @@ export async function categories(
 
 // Fetches categories by their specific sport
 export async function categoriesBySportByDate(sport: SPORT) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("categories")
 
@@ -389,7 +389,7 @@ export async function leagues(
 }
 
 export async function leaguesBySport(sport: SPORT) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
@@ -397,7 +397,7 @@ export async function leaguesBySport(sport: SPORT) {
 }
 
 export async function leaguesAll() {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
