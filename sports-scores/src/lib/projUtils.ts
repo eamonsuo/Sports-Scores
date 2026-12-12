@@ -32,13 +32,14 @@ export async function fetchRapidApi<T>(
     },
   })
 
+  console.log(
+    `[fetchRapidApi] ${sport} request finished (${res.status} ${res.statusText}) for ${url}.`,
+  )
+
   if (res.status === 204) return null
 
   if (!res.ok) {
     // Primary sport API failed (rate limit, quota, outage, etc). Fall back to all Sports API.
-    console.error(
-      `[fetchRapidApi] ${sport} request failed (${res.status} ${res.statusText}) for ${url}.`,
-    )
 
     if (fallbackToAllSports) {
       console.log("Falling back to AllSports API.")

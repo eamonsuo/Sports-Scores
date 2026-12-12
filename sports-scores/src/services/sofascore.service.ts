@@ -105,6 +105,14 @@ export abstract class SofascoreSport implements SportService {
     this.leagues = await leaguesBySport(this.sport)
   }
 
+  async getCategories() {
+    if (this.categories.length === 0) {
+      await this.refreshDBRecords()
+    }
+
+    return this.categories
+  }
+
   async matchesByLeagueSeason(
     leagueId: string,
     seasonId: string,
@@ -164,7 +172,7 @@ export abstract class SofascoreSport implements SportService {
     await connection()
 
     const [matchesResponse] = await Promise.all([
-      this.apiEndpoints.fetchEventsByDate(this.categories, date),
+      this.apiEndpoints.fetchEventsByDate(await this.getCategories(), date),
     ])
 
     if (!matchesResponse) return null
