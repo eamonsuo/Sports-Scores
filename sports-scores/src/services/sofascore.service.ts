@@ -162,6 +162,7 @@ export abstract class SofascoreSport implements SportService {
 
   async matchesByDate(date: Date): Promise<Matches | null> {
     await connection()
+    await this.refreshDBRecords()
 
     const [matchesResponse] = await Promise.all([
       this.apiEndpoints.fetchEventsByDate(this.categories, date),
@@ -286,6 +287,8 @@ export abstract class SofascoreSport implements SportService {
     }))
 
     const combinedFixtures = [myTeams, live, ...fixtures, ...errorCategories]
+
+    if (combinedFixtures.every((f) => f.matches.length === 0)) return null
 
     return {
       fixtures: combinedFixtures,

@@ -296,7 +296,7 @@ export async function sportEventSchedules(
 }
 
 export async function sportEventSchedulesActive() {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("sport-event-schedules")
 
@@ -342,7 +342,7 @@ export async function categories(
 
 // Fetches categories by their specific sport
 export async function categoriesBySportByDate(sport: SPORT) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("categories")
 
@@ -389,7 +389,7 @@ export async function leagues(
 }
 
 export async function leaguesBySport(sport: SPORT) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
@@ -397,7 +397,7 @@ export async function leaguesBySport(sport: SPORT) {
 }
 
 export async function leaguesAll() {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
@@ -405,7 +405,7 @@ export async function leaguesAll() {
 }
 
 export async function leaguesBySportByDate(sport: SPORT) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
@@ -413,7 +413,7 @@ export async function leaguesBySportByDate(sport: SPORT) {
 }
 
 export async function leaguesBySportByLeague(sport: SPORT, leagueSlug: string) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
@@ -421,7 +421,7 @@ export async function leaguesBySportByLeague(sport: SPORT, leagueSlug: string) {
 }
 
 export async function leaguesBySportToShow(sport: SPORT) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("leagues")
 
@@ -470,7 +470,7 @@ export async function seasonsByLeague(leagueId: string) {
 }
 
 export async function seasonsBySlugs(leagueId: string, seasonId: string) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("seasons")
 
@@ -512,7 +512,7 @@ export async function ladderConfigByLeagueBySeason(
   leagueId: string,
   seasonId: string,
 ) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("ladderConfigs")
 
@@ -577,7 +577,7 @@ export async function playoffPictureConfigByLeagueBySeason(
   leagueId: string,
   seasonId: string,
 ) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("playoffPictureConfigs")
 
@@ -619,7 +619,7 @@ export async function tvConfigByLeagueBySeason(
   leagueId: string,
   seasonId: string,
 ) {
-  "use cache"
+  "use cache: remote"
   cacheLife("max")
   cacheTag("tvConfigs")
 

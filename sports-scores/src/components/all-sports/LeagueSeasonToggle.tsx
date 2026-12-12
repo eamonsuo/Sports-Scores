@@ -20,7 +20,12 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import {
+  redirect,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation"
 import { useEffect, useState } from "react"
 import CustomizeOrderDialog from "../misc-ui/CustomizeOrderDialog"
 import SearchSports from "../misc-ui/SearchSports"
@@ -174,8 +179,16 @@ export default function LeagueSeasonToggle({
   }, [pathname, searchParams, leagues])
 
   // Helper to redirect to the correct route
-  const redirectToRoute = (league: string, season: string) => {
-    router.push(`/sports/${sport}/${league}/${season}`)
+  const redirectToRoute = (
+    league: string,
+    season: string,
+    externalURL?: string,
+  ) => {
+    if (externalURL) {
+      redirect(externalURL)
+    } else {
+      router.push(`/sports/${sport}/${league}/${season}`)
+    }
   }
 
   // When league changes, reset season to first available for that league
@@ -183,7 +196,11 @@ export default function LeagueSeasonToggle({
     setSelectedLeague(league)
     setSelectedSeason(league.seasons[0])
     setTodayActive(false)
-    redirectToRoute(league.slug, league.seasons[0].slug)
+    redirectToRoute(
+      league.slug,
+      league.seasons[0].slug,
+      league.seasons[0].externalURL ?? league.externalURL,
+    )
   }
 
   // When "Today" is clicked, reset to first league and its first season
