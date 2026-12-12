@@ -81,6 +81,7 @@ export class DataverseSportService implements SportService {
   async matchesByDate(date: Date): Promise<Matches | null> {
     const [dataverseMatches] = await Promise.all([
       matchSummariesBySportAndDay(this.sport, date),
+      this.refreshDBRecords(),
     ])
 
     if (!dataverseMatches || dataverseMatches.length === 0) {
