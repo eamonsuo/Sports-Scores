@@ -288,6 +288,8 @@ export abstract class SofascoreSport implements SportService {
 
     const combinedFixtures = [myTeams, live, ...fixtures, ...errorCategories]
 
+    if (combinedFixtures.every((f) => f.matches.length === 0)) return null
+
     return {
       fixtures: combinedFixtures,
       currentRound: getCurrentRound(combinedFixtures, DisplayTypes.LEAGUE),
