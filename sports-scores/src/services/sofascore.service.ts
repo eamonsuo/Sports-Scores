@@ -165,7 +165,7 @@ export abstract class SofascoreSport implements SportService {
     await this.refreshDBRecords()
 
     const [matchesResponse] = await Promise.all([
-      this.apiEndpoints.fetchEventsByDate(await this.categories, date),
+      this.apiEndpoints.fetchEventsByDate(this.categories, date),
     ])
 
     if (!matchesResponse) return null
