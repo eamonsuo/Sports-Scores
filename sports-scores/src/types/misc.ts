@@ -151,6 +151,7 @@ export type LeagueSeasonConfig = {
   externalURL?: string
   excludeFromToday?: boolean
   hidden?: boolean
+  bulkUpload?: boolean
   dataverseGUID?: string
 }
 
