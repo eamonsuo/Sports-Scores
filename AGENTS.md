@@ -69,4 +69,4 @@ Notes:
 
 - Create a file-scoped instruction for services and endpoints at .github/instructions/services-endpoints.instructions.md to enforce service-interface and endpoint-wrapper patterns.
 - Create a prompt at .github/prompts/add-sport.prompt.md for the repeatable add-new-sport workflow (constants, route config, service, endpoint, types, and page wiring checklist).
-- Create a prompt at .github/prompts/update-upload-matrix.prompt.md to safely update matrix JSON plus workflow league choices via scripts/generate-matrix.ts.
+- Create a prompt at .github/prompts/update-upload-matrix.prompt.md to safely update the Dataverse bulk-upload configuration and workflow league choices via scripts/resolve-league.ts.

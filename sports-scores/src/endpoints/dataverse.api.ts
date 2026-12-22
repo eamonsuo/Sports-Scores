@@ -285,6 +285,17 @@ export async function fetchDataverseLeagues(
   )
 }
 
+export async function updateDataverseLeague(
+  id: string,
+  record: Partial<Pick<DataverseLeague, "ss_bulkupload">>,
+) {
+  return updateDataverseRecord(
+    "ss_leagues",
+    id,
+    record as Record<string, unknown>,
+  )
+}
+
 // --- Season table ---
 export async function fetchDataverseSeasons(
   filters?: string,
