@@ -366,6 +366,7 @@ function mapToLeague(raw: DataverseLeague): LeagueSeasonConfig {
     display: (raw.ss_display as DisplayTypes) ?? DisplayTypes.ROUND,
     excludeFromToday: raw.ss_excludefromtoday,
     hidden: raw.ss_hidden,
+    bulkUpload: raw.ss_bulkupload,
     externalURL: raw.ss_externalurl ?? undefined,
     icon: raw.ss_icon ?? undefined,
     dataverseGUID: raw.ss_leagueid ?? "",
@@ -426,6 +427,14 @@ export async function leaguesBySportToShow(sport: SPORT) {
   cacheTag("leagues")
 
   return leagues([`ss_sport eq '${sport}'`, `ss_hidden eq false`])
+}
+
+export async function leaguesBySportForBulkUpload(sport: SPORT) {
+  "use cache: remote"
+  cacheLife("max")
+  cacheTag("leagues")
+
+  return leagues([`ss_sport eq '${sport}'`, `ss_bulkupload eq true`])
 }
 
 // --- Season Services ---
