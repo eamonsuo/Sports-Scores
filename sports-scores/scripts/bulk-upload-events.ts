@@ -587,7 +587,7 @@ async function fetchAllPages(
     console.log(`Fetching ${label} events page ${page}...`)
     const data = await fn(leagueId, seasonId, page)
     await sleep(600)
-    if (!data || data.events.length === 0) break
+    if (!data || !data.events || data.events.length === 0) break
     events.push(...data.events)
     if (!data.hasNextPage) break
     page++

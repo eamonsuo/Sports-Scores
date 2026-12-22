@@ -102,6 +102,7 @@ export type DataverseLeague = {
   ss_externalurl: string | null
   ss_excludefromtoday: boolean
   ss_hidden: boolean
+  ss_bulkupload: boolean
 
   // Expands
   ss_season_leagueid_ss_league?: DataverseSeason[]

@@ -104,6 +104,11 @@ export const ICE_HOCKEY_LADDER_HEADINGS = [
   "Pts",
 ]
 
+export const SPORT_ARRAY = Object.values(SPORT)
+export const SPORT_STRING_ARRAY = Object.values(SPORT).map((sport) =>
+  sport.toString(),
+)
+
 export const FOOTER_LINKS = [
   {
     sport: "abc news",

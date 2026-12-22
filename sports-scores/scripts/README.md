@@ -60,12 +60,13 @@ npx tsx --tsconfig scripts/tsconfig.json scripts/bulk-upload-events.ts liv 2026 
 
 ---
 
-### `generate-matrix.ts`
+### `resolve-league.ts`
 
-Generates `eventUploadMatrix.json` and `leagueLookup.json` for GitHub Actions bulk-upload workflows, and injects league choices into the workflow YAML. Edit the `ALL_LEAGUES_CONFIG` array in the script to add/remove leagues.
+Generates the regular bulk-upload matrix or resolves one manual league choice from Dataverse. The regular matrix includes leagues where `ss_bulkupload=true`.
 
 ```
-npx tsx --tsconfig scripts/tsconfig.json scripts/generate-matrix.ts
+npx tsx --tsconfig scripts/tsconfig.json scripts/resolve-league.ts --matrix
+npx tsx --tsconfig scripts/tsconfig.json scripts/resolve-league.ts "football — Premier League" "96668"
 ```
 
 ---
@@ -102,28 +103,7 @@ Generic schedule scraper for any sport/tour. Uses MCP browser tools to scrape a 
 
 ## Current Upload Matrix
 
-Leagues configured for scheduled sync (from `eventUploadMatrix.json`):
-
-| League              | Tournament ID | Season ID | Sport             | Display |
-| ------------------- | ------------- | --------- | ----------------- | ------- |
-| NRL 2026            | 294           | 86317     | rugby-league      | round   |
-| NRLW 2026           | 19120         | 87573     | rugby-league      | round   |
-| Queensland Cup 2026 | 2135          | 88763     | rugby-league      | round   |
-| NSW Cup 2026        | 2134          | 89006     | rugby-league      | round   |
-| AFL 2026            | 656           | 86748     | aussie-rules      | round   |
-| AFLW 2025           | 10159         | 76123     | aussie-rules      | round   |
-| VFL 2026            | 25506         | 90001     | aussie-rules      | round   |
-| SANFL 2026          | 20126         | 89835     | aussie-rules      | round   |
-| WAFL 2026           | 20160         | 89836     | aussie-rules      | round   |
-| NFL 25/26           | 9464          | 75522     | american-football | round   |
-| NBL 25/26           | 1524          | 77205     | basketball        | date    |
-| WNBL 25/26          | 1506          | 77204     | basketball        | date    |
-| NBA 25/26           | 132           | 80229     | basketball        | date    |
-| WNBA 2026           | 486           | 89004     | basketball        | date    |
-| MLB 2026            | 11205         | 84695     | baseball          | date    |
-| ALB 25/26           | 19445         | 81328     | baseball          | date    |
-| AIHL 2026           | 11059         | 86527     | ice-hockey        | date    |
-| NHL 25/26           | 234           | 78476     | ice-hockey        | date    |
+Leagues configured for scheduled sync are generated from the Dataverse League table. Set `ss_bulkupload=true` on a league to include it in the regular upload matrix.
 
 ---
 
@@ -133,5 +113,3 @@ Leagues configured for scheduled sync (from `eventUploadMatrix.json`):
 | ---------------------------- | -------------------------------------------------------------------------- |
 | `supercars-2026-events.json` | 55 Supercars 2026 MatchSummary entries (scraped from supercars.com)        |
 | `dpwt-2026-events.json`      | 42 DP World Tour 2026 MatchSummary entries (scraped from europeantour.com) |
-| `eventUploadMatrix.json`     | Active leagues for scheduled GitHub Actions sync                           |
-| `eventUploadMatrixAll.json`  | All configured leagues (full matrix)                                       |
